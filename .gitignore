@@ -129,5 +129,4 @@ InitTestScene*.unity*
 *.blend
 *.blend.meta
 
-# Store documentation images outside Git LFS
-docs/images/** -filter -diff -merge -text
+

@@ -32,9 +32,11 @@ This repository contains the subway-inspired implementation. Participants select
 
 ## Research Motivation
 
-Reaching a destination does not tell the whole story of how a participant navigates. Two participants may reach the same exit while choosing different routes or spending different amounts of time making decisions.
+Traditional laboratory settings can feel unfamiliar or uncomfortable to participants. Being observed in an unfamiliar setting may influence their behavior, introducing bias into the collected data and making it harder to distinguish natural decision-making from responses to the experimental setting itself.
 
-CPAX provides a controlled interactive environment for examining these differences. Its design separates travel time from time spent in decision areas, allowing researchers to investigate navigation behavior beyond overall completion time.
+CPAX aims to address this challenge by placing participants in a virtual environment inspired by familiar everyday spaces, such as subway stations. The goal is to help participants feel more comfortable and maintain a more neutral state of mind while navigating and making decisions.
+
+By combining a familiar environmental context with controlled navigation tasks and automated behavioral data collection, CPAX is designed to reduce the potential influence of the laboratory setting while capturing route choices, traversal time, and decision time. Whether this approach reduces bias is a question for further empirical validation.
 
 ## Key Features
 
@@ -45,7 +47,7 @@ CPAX provides a controlled interactive environment for examining these differenc
 - Configurable scoring system starting at 100 points.
 - One-way corridor restrictions and replay/reset functionality.
 - Local CSV export for desktop and Unity Editor sessions.
-- Structured JSON preparation and configurable HTTP upload for WebGL builds.
+- WebGL JSON serialization and HTTP POST integration (work in progress).
 
 ## System Flow
 
@@ -63,10 +65,10 @@ flowchart TD
     F -->|"Red"| I["Finalize playthrough and score"]
     I --> J{"Build platform"}
     J -->|"Desktop / Editor"| K["Export local CSV"]
-    J -->|"WebGL"| L["Serialize playthrough to JSON"]
+    J -->|"WebGL"| L["Serialize playthrough to JSON (WIP)"]
     L --> M{"Test mode?"}
     M -->|"Yes"| N["Log JSON for inspection"]
-    M -->|"No"| O["HTTP POST to configured endpoint"]
+    M -->|"No"| O["Planned HTTP POST to backend (WIP)"]
     K --> P["Completed run: reset available"]
     N --> P
     O --> P
@@ -89,7 +91,7 @@ The project uses C# components to separate navigation events, research data coll
 | [EntranceTeleportNode](Assets/Script/EntranceTeleportNode.cs) | Connects entrance selection triggers to the teleportation system. |
 | [ResetNode](Assets/Script/ResetNode.cs) | Enables replay after a completed run. |
 | [PlaythroughUploadData](Assets/Script/PlaythroughUploadData.cs) | Defines serializable data models for structured uploads. |
-| [PlaythroughUploader](Assets/Script/PlaythroughUploader.cs) | Serializes completed runs to JSON and supports HTTP POST requests. |
+| [PlaythroughUploader](Assets/Script/PlaythroughUploader.cs) | Prepares JSON payloads and implements preliminary HTTP POST logic (work in progress). |
 
 ### Node-based navigation
 
@@ -119,9 +121,11 @@ The system captures behavioral measurements automatically during navigation.
 
 Desktop and Unity Editor sessions export a timestamped CSV file with 19 columns and separate Path, Decision, and Summary records. The local workflow also includes logic for preserving completed records from unfinished runs when the application quits.
 
-For WebGL, completed playthroughs are converted into versioned JSON payloads containing session identifiers, path and decision records, and summary measurements. The uploader supports HTTP POST requests and optional Bearer authentication.
+### WebGL and backend integration (Work in Progress)
 
-The uploader defaults to test mode, which logs the JSON without transmitting it. Live submission requires endpoint configuration and integration testing.
+The goal of the browser-based data pipeline is to serialize completed playthroughs into structured JSON payloads and send them to a backend through an HTTP POST request. These payloads include session identifiers, path and decision records, and summary measurements.
+
+The current implementation includes JSON serialization, preliminary HTTP POST logic using UnityWebRequest, and optional Bearer authentication. Test mode logs the generated JSON without sending a network request. Backend configuration, integration, and end-to-end validation are still in progress.
 
 ## Development and Technical Challenges
 
